@@ -1,0 +1,11 @@
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: kueue
+spec:
+  chart: oci://registry.k8s.io/kueue/charts/kueue
+  version: {{ .Values.kueueChartVersion | default "0.15.2" }}
+  targetNamespace: {{ .Release.Namespace }}
+  createNamespace: true
+  valuesContent: |-
+    metrics.prometheusNamespace: {{ .Values.kueuePrometheusNamespace | default "monitoring" }}

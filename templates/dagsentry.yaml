@@ -1,0 +1,32 @@
+{{- range $namespace := .Values.targetNamespaces -}}
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dagsentry-{{ $namespace }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: dagsentry-{{ $namespace }}
+  template:
+    metadata:
+      labels:
+        app: dagsentry-{{ $namespace }}
+    spec:
+      serviceAccountName: dagsentry-account
+      restartPolicy: Always
+      containers:
+        - name: kopf
+          image: landerlini/vkd-dagsentry:dev
+          imagePullPolicy: Always
+          env:
+            - name: NAMESPACE
+              value: {{ $namespace }}
+            - name: DB_CONFIGMAP_NAME
+              value: {{ $namespace -}}-dagsentry-cache
+
+---
+{{- end }}

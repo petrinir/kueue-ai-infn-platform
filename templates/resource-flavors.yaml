@@ -1,0 +1,35 @@
+{{- $models := ( .Files.Get "gpu-known-models.yaml" | fromYaml).models -}}
+
+{{ range $model := $models }}
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: ResourceFlavor
+metadata:
+  {{ if $model.type -}}
+  name: {{ $model.type -}}-{{- $model.short_name -}}
+  {{ else -}}
+  name: {{ $model.short_name -}}
+  {{- end }}
+spec:
+  nodeLabels:
+    {{- pick $model "node_selector" | values | first | toYaml | nindent 4 }}
+  nodeTaints:
+  {{- range $key, $value := $model.node_selector }}
+    - key: {{ $key }}
+      value: {{ $value }}
+      effect: NoSchedule
+  {{- end }}
+---
+{{ end }}
+
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: ResourceFlavor
+metadata:
+  name: localfallback
+spec:
+  nodeLabels:
+    {{ .Values.localFallbackNodeSelector | toYaml | nindent 4 }}
+  
+  
+  
+  

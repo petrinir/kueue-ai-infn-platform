@@ -1,0 +1,15 @@
+apiVersion: v2
+name: vkd-ai-infn
+description: GitOps configuration of vkd with ArgoCD for AI_INFN
+type: application
+
+version: 0.1.0
+
+appVersion: "0.1.0"
+
+annotations:
+  category: "batch"
+  gitops-only: "true"
+
+
+

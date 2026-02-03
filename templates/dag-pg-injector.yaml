@@ -1,0 +1,71 @@
+{{- $vkdGitBranch := .Values.vkdGitBranch | default "jfs" -}}
+{{- $postgresHost := .Values.postgresHost | required "postgresHost cannot be empty" -}}
+{{- $postgresPassword := .Values.postgresPassword | required "postgresPassword cannot be empty" -}}
+{{- $postgresUser := .Values.postgresUser | required "postgresUser cannot be empty" -}}
+{{- $postgresDbName := .Values.postgresDbName | required "postgresDbName cannot be empty" -}}
+
+{{- range $namespace := .Values.targetNamespaces -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dag-pg-injector-{{ $namespace }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: dag-pg-injector-{{ $namespace }}
+  template:
+    metadata:
+      labels:
+        app: dag-pg-injector-{{ $namespace }}
+    spec:
+      serviceAccountName: dag-pg-injector-account
+      restartPolicy: Always
+      volumes:
+        - name: dag-pg-injector-secret
+          secret:
+            secretName: dag-pg-injector-secret
+            defaultMode: 0400
+
+      containers:
+        - name: injector
+          image: landerlini/vkd-usermonitor
+          imagePullPolicy: Always
+          env:
+            - name: BRANCH
+              value: {{ $vkdGitBranch }}
+            - name: NAMESPACE
+              value: {{ $namespace}}
+            - name: POSTGRES_HOST
+              value: {{ $postgresHost }}
+            - name: POSTGRES_DBNAME
+              value: {{ $postgresDbName }}
+            - name: POSTGRES_USER
+              value: {{ $postgresUser }}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dag-pg-injector-secret
+                  key: postgresPassword
+          volumeMounts:
+            - name: dag-pg-injector-secret
+              mountPath: /root/.ssh/id_rsa
+              subPath: id_rsa
+
+---
+
+{{- end }}
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dag-pg-injector-secret
+  namespace: {{ .Release.Namespace }}
+type: Opaque
+stringData:
+  postgresPassword: {{ .Values.postgresPassword | required "postgresPassword cannot be empty" }}  
+  id_rsa: |
+{{- .Values.vkdPrivateKey | nindent 4 }}
+

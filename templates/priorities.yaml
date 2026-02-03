@@ -1,0 +1,14 @@
+{{ if .Values.vkdEnabled }}
+{{ range .Values.vkdPriorityClasses }}
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: {{ get . "name" }}
+value: {{ get . "value" }}
+preemptionPolicy: {{ get . "preemptionPolicy" | default "Never" }}
+globalDefault: false
+description: |
+  {{ get . "description" | default "vkd job description" | nindent 2 }}
+---
+{{ end }}
+{{ end }}

@@ -1,0 +1,36 @@
+postgresHost: monitoring-rosa-user-monitor.monitoring 
+postgresPassword: 
+postgresUser: postgres
+postgresDbName: postgres
+
+
+prometheusNamespace: monitoring
+vkdPriorityClasses:
+  - name: "lowest"
+    value: -100
+  - name: "lower"
+    value: -80
+  - name: "higher"
+    value: -50
+  - name: "highest"
+    value: -20
+  - name: "fire"
+    value: -10
+    preemptionPolicy: PreemptLowerPriority
+    description: |
+      Fire priority can kill other jobs to get resources.
+      Can waste CPU resources. Should be used upon authorization.
+
+vkdGitBranch: jfs
+targetNamespaces:
+  - vkd
+
+localFallbackNodeSelector:
+    # nvidia.com/gpu.product: NVIDIA-A100-80GB-PCIe-MIG-1g.10gb
+    node-role.kubernetes.io/worker: "true"
+
+# Read-only private key for accessing the git repository of vkd
+vkdPrivateKey: |
+  -----BEGIN OPENSSH PRIVATE KEY-----
+
+  -----END OPENSSH PRIVATE KEY-----
