@@ -2,7 +2,7 @@ postgresHost: monitoring-rosa-user-monitor.monitoring
 postgresPassword: 
 postgresUser: postgres
 postgresDbName: postgres
-
+vkdEnabled: true
 
 prometheusNamespace: monitoring
 vkdPriorityClasses:
